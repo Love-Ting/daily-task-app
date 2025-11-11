@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4a6ee0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="任务打卡">
+    
+    <title>每日任务打卡</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .date {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .task-input {
+            display: flex;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .task-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+        
+        .task-input button {
+            background-color: #4a6ee0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .task-input button:hover {
+            background-color: #3a5ecf;
+        }
+        
+        .tasks {
+            padding: 0;
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s;
+        }
+        
+        .task-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .task-checkbox.checked {
+            background-color: #4a6ee0;
+            border-color: #4a6ee0;
+        }
+        
+        .task-checkbox.checked::after {
+            content: "✓";
+            color: white;
+            font-size: 14px;
+        }
+        
+        .task-text {
+            flex: 1;
+            font-size: 1rem;
+        }
+        
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #888;
+        }
+        
+        .task-actions {
+            display: flex;
+        }
+        
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        
+        .delete-btn:hover {
+            opacity: 1;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+        
+        .empty-state p {
+            margin-bottom: 15px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-top: 1px solid #eee;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a6ee0;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #888;
+            font-size: 0.8rem;
+        }
+        
+        .install-guide {
+            background-color: #e8f4ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .install-guide h3 {
+            color: #4a6ee0;
+            margin-bottom: 10px;
+        }
+        
+        .install-steps {
+            margin-left: 20px;
+        }
+        
+        .install-steps li {
+            margin-bottom: 8px;
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .task-input {
+                flex-direction: column;
+            }
+            
+            .task-input input {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>每日任务打卡</h1>
+            <div class="date" id="currentDate">2023年11月10日 星期五</div>
+        </header>
+        
+        <div class="task-input">
+            <input type="text" id="newTaskInput" placeholder="添加新任务...">
+            <button id="addTaskBtn">添加</button>
+        </div>
+        
+        <div class="tasks" id="tasksList">
+            <!-- 任务项将在这里动态生成 -->
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="totalTasks">0</div>
+                <div class="stat-label">总任务</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="completedTasks">0</div>
+                <div class="stat-label">已完成</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="completionRate">0%</div>
+                <div class="stat-label">完成率</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="install-guide">
+        <h3>添加到手机桌面指南</h3>
+        <ul class="install-steps">
+            <li><strong>iPhone用户</strong>: 点击分享按钮 → 添加到主屏幕</li>
+            <li><strong>Android用户</strong>: 点击菜单按钮 → 添加到主屏幕</li>
+            <li>之后就可以像普通应用一样从桌面打开了</li>
+        </ul>
+    </div>
+    
+    <footer>
+        <p>每天都是新的开始，坚持完成你的目标！</p>
+    </footer>
+
+    <script>
+        // 获取DOM元素
+        const newTaskInput = document.getElementById('newTaskInput');
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        const tasksList = document.getElementById('tasksList');
+        const currentDate = document.getElementById('currentDate');
+        const totalTasks = document.getElementById('totalTasks');
+        const completedTasks = document.getElementById('completedTasks');
+        const completionRate = document.getElementById('completionRate');
+        
+        // 初始化任务数组
+        let tasks = [];
+        
+        // 初始化应用
+        function initApp() {
+            // 设置当前日期
+            updateDate();
+            
+            // 尝试从本地存储加载任务
+            loadTasks();
+            
+            // 渲染任务列表
+            renderTasks();
+            
+            // 更新统计信息
+            updateStats();
+            
+            // 添加事件监听器
+            addTaskBtn.addEventListener('click', addTask);
+            newTaskInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+        }
+        
+        // 更新日期显示
+        function updateDate() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            currentDate.textContent = now.toLocaleDateString('zh-CN', options);
+        }
+        
+        // 从本地存储加载任务
+        function loadTasks() {
+            const savedTasks = localStorage.getItem('dailyTasks');
+            const lastResetDate = localStorage.getItem('lastResetDate');
+            const today = new Date().toDateString();
+            
+            // 如果是新的一天，重置所有任务状态
+            if (lastResetDate !== today) {
+                // 重置任务状态
+                if (savedTasks) {
+                    const parsedTasks = JSON.parse(savedTasks);
+                    tasks = parsedTasks.map(task => ({
+                        ...task,
+                        completed: false
+                    }));
+                }
+                // 更新最后重置日期
+                localStorage.setItem('lastResetDate', today);
+            } else {
+                // 如果不是新的一天，加载保存的任务
+                if (savedTasks) {
+                    tasks = JSON.parse(savedTasks);
+                }
+            }
+        }
+        
+        // 保存任务到本地存储
+        function saveTasks() {
+            localStorage.setItem('dailyTasks', JSON.stringify(tasks));
+        }
+        
+        // 渲染任务列表
+        function renderTasks() {
+            tasksList.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                tasksList.innerHTML = `
+                    <div class="empty-state">
+                        <p>还没有添加任何任务</p>
+                        <p>在输入框中添加你的第一个任务吧！</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            tasks.forEach((task, index) => {
+                const taskElement = document.createElement('div');
+                taskElement.className = 'task-item';
+                taskElement.innerHTML = `
+                    <div class="task-checkbox ${task.completed ? 'checked' : ''}" data-index="${index}"></div>
+                    <div class="task-text ${task.completed ? 'completed' : ''}">${task.text}</div>
+                    <div class="task-actions">
+                        <button class="delete-btn" data-index="${index}">×</button>
+                    </div>
+                `;
+                tasksList.appendChild(taskElement);
+            });
+            
+            // 添加事件监听器
+            document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('click', toggleTask);
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', deleteTask);
+            });
+        }
+        
+        // 添加新任务
+        function addTask() {
+            const text = newTaskInput.value.trim();
+            if (text === '') return;
+            
+            tasks.push({
+                text: text,
+                completed: false
+            });
+            
+            newTaskInput.value = '';
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+        
+        // 切换任务完成状态
+        function toggleTask(e) {
+            const index = e.target.getAttribute('data-index');
+            tasks[index].completed = !tasks[index].completed;
+            
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+        
+        // 删除任务
+        function deleteTask(e) {
+            const index = e.target.getAttribute('data-index');
+            tasks.splice(index, 1);
+            
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+        
+        // 更新统计信息
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(task => task.completed).length;
+            const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+            
+            totalTasks.textContent = total;
+            completedTasks.textContent = completed;
+            completionRate.textContent = `${rate}%`;
+        }
+        
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
